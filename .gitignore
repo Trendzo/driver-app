@@ -49,3 +49,4 @@ temp_interactive_push.bat
 *-build.err.log
 *.aab
 *.apk
+config.bat
