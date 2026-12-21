@@ -31,7 +31,9 @@ function joinAddr(...parts: (string | null | undefined)[]): string {
 export function toOrder(d: BackendDelivery): Order {
   const method: DeliveryMethod = METHOD[d.deliveryMethod] ?? 'STANDARD';
   const isCod = d.paymentMethod === 'cod';
-  const codPaise = d.codCollectedPaise > 0 ? d.codCollectedPaise : isCod ? d.grandTotalPaise : 0;
+  // Once delivered the amount actually taken wins; before that, what the server says is due. The
+  // grand total would over-ask a wallet + COD order, and the server refuses a collection above due.
+  const codPaise = d.codCollectedPaise > 0 ? d.codCollectedPaise : isCod ? d.codDuePaise : 0;
 
   return {
     id: d.id,

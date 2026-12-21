@@ -18,6 +18,8 @@ export type BackendDelivery = {
   deliveryMethod: 'express' | 'standard' | 'pickup' | 'try_and_buy' | string;
   paymentMethod: string;
   grandTotalPaise: number;
+  /** Cash to collect at the door (total less wallet), 0 for prepaid. The server requires exactly this. */
+  codDuePaise: number;
   codCollectedPaise: number;
   storeNameSnap: string;
   storeAddressSnap: string | null;
