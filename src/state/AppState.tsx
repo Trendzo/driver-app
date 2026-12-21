@@ -383,12 +383,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const photo = proofPhoto;
     setProofPhoto(null);
     showToast('Delivered', 'Order closed successfully', 'check-circle');
+    // The screen shows the due amount in whole rupees, so echoing it back could exceed the exact
+    // due (paise are rounded). Only a figure the driver CHANGED is sent; otherwise the server
+    // takes exactly what is due.
+    const shownDue = orders.find(o => o.id === id)?.codAmount;
+    const edited = !!opts?.cod && opts.cod > 0 && opts.cod !== shownDue;
     run(() => api.deliverOrder(id, {
-      ...(opts?.cod && opts.cod > 0 ? { codCollectedPaise: Math.round(opts.cod * 100) } : {}),
+      ...(edited ? { codCollectedPaise: Math.round(opts!.cod! * 100) } : {}),
       ...(opts?.otp ? { otp: opts.otp } : {}),
       ...(photo ? { proofPhotos: [photo] } : {}),
     }));
-  }, [setOrderState, showToast, run, proofPhoto]);
+  }, [setOrderState, showToast, run, proofPhoto, orders]);
 
   const markUndelivered = useCallback((id: string, reason: string) => {
     setOrderState(id, 'undelivered');
